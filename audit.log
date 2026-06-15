@@ -1,0 +1,10 @@
+[2026-05-14T20:29:49.166303] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: REGISTER_FAIL | Details: Weak password
+[2026-05-14T20:31:53.1444921] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: REGISTER_FAIL | Details: Weak password
+[2026-05-14T20:32:55.1386578] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: REGISTER_SUCCESS | Details: Account created
+[2026-05-14T20:33:10.4395004] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_SUCCESS | Details: Session: MDGBinjR
+[2026-05-14T20:33:32.7611584] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_FAIL | Details: Invalid credentials
+[2026-05-14T20:33:38.5943641] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_FAIL | Details: Invalid credentials
+[2026-05-14T20:33:44.824658] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_FAIL | Details: Invalid credentials
+[2026-05-14T20:33:52.9551663] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_FAIL | Details: Invalid credentials
+[2026-05-14T20:34:09.9376011] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: ACCOUNT_LOCKED | Details: Level 1
+[2026-05-14T20:41:36.738394] User: Dhanush | IP: 0:0:0:0:0:0:0:1 | Event: LOGIN_SUCCESS | Details: Session: MeMPA/KB

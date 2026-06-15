@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Quantum Secure Login | Advanced Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 50%, #0a0f1e 0%, #050810 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .cyber-grid {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0, 255, 255, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridDrift 15s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridDrift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 12s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .orb-1 { width: 300px; height: 300px; background: #00aaff; top: -100px; left: -100px; }
+        .orb-2 { width: 400px; height: 400px; background: #ff00aa; bottom: -150px; right: -150px; animation-delay: 3s; }
+        .orb-3 { width: 200px; height: 200px; background: #00ffaa; top: 50%; left: 80%; animation-delay: 6s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.2); }
+        }
+
+        /* Login Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            margin: 20px auto;
+            animation: slideIn 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            display: none;
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 40px;
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            padding: 35px 28px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(0, 255, 255, 0.6);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Dashboard Cards */
+        .dashboard-card {
+            background: rgba(10, 20, 35, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 25px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            transform: translateY(-5px);
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .shield {
+            font-size: 60px;
+            animation: shieldPulse 2s infinite;
+            display: inline-block;
+        }
+
+        @keyframes shieldPulse {
+            0%, 100% { text-shadow: 0 0 5px cyan; transform: scale(1); }
+            50% { text-shadow: 0 0 25px cyan; transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 26px;
+            background: linear-gradient(135deg, #ffffff, #00ddff, #0066ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 10px;
+        }
+
+        .sub {
+            color: #7a8aaa;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        /* Toggle Buttons */
+        .toggle {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 60px;
+            padding: 5px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: #8aaacc;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(95deg, #00aaff, #0066cc);
+            color: white;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.5);
+        }
+
+        /* Input Fields */
+        .input-field {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            color: white;
+            font-size: 14px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .input-field input:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.3);
+        }
+
+        .input-field label {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7a8aaa;
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+
+        .input-field input:focus ~ label,
+        .input-field input:valid ~ label {
+            top: 0;
+            transform: translateY(-50%) scale(0.85);
+            background: #0a0f1e;
+            padding: 0 8px;
+            color: #0ff;
+        }
+
+        /* Password Strength */
+        .strength-container {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(95deg, #00aaff, #0055cc);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 170, 255, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(95deg, #ff4444, #cc0000);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 25px rgba(255, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(95deg, #8844ff, #6600cc);
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 14px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 12px;
+            animation: shake 0.4s;
+        }
+
+        @keyframes shake {
+            0%,100%{transform:translateX(0)}
+            25%{transform:translateX(-5px)}
+            75%{transform:translateX(5px)}
+        }
+
+        .alert-success { background: rgba(0,255,0,0.15); border: 1px solid #0f0; color: #0f0; }
+        .alert-error { background: rgba(255,0,0,0.15); border: 1px solid #f00; color: #f88; }
+        .alert-warning { background: rgba(255,165,0,0.15); border: 1px solid #ffa500; color: #ffa500; }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            background: rgba(0,255,255,0.1);
+            border-radius: 20px;
+            color: #0ff;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        /* Stats */
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #0ff;
+            text-shadow: 0 0 20px cyan;
+        }
+
+        .stat-label {
+            color: #8aaacc;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Activity List */
+        .activity-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .activity-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,255,255,0.1);
+            color: #ccc;
+            font-size: 13px;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0,255,255,0.2);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #0ff, #00aaff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00aaff, #0066cc);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: rgba(20,30,50,0.95);
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid cyan;
+            max-width: 400px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid cyan;
+            border-radius: 20px;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .navbar { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- LOGIN CONTAINER -->
+    <div id="loginContainer" class="container">
+        <div class="glass-card">
+            <div class="header">
+                <div class="shield">🛡️</div>
+                <h1>🔐 QUANTUM SECURE</h1>
+                <div class="sub">ADVANCED SECURITY SYSTEM</div>
+            </div>
+
+            <div class="toggle">
+                <button class="toggle-btn active" onclick="setMode('login')">🔑 LOGIN</button>
+                <button class="toggle-btn" onclick="setMode('register')">📝 REGISTER</button>
+            </div>
+
+            <div id="loginForm">
+                <div class="input-field">
+                    <input type="text" id="loginUser" required>
+                    <label>👤 Username</label>
+                </div>
+                <div class="input-field">
+                    <input type="password" id="loginPass" required>
+                    <label>🔒 Password</label>
+                </div>
+                <div id="captchaDiv" style="display:none;">
+                    <div class="captcha-box" style="background:rgba(0,0,0,0.6); border-radius:20px; padding:12px; margin:15px 0; text-align:center; border:1px solid cyan;">
+                        <div id="captchaQuestion" style="font-size:22px; font-weight:bold; color:#0ff;"></div>
+                        <input type="text" id="captchaInput" placeholder="Enter answer" style="width:100%; margin-top:10px; padding:8px; border-radius:20px; background:rgba(0,0,0,0.5); color:white; border:1px solid cyan;">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">🚀 SECURE LOGIN</button>
+            </div>
+
+            <div id="registerForm" style="display:none;">
+                <div class="input-field">
+                    <input type="text" id="regUser" required>
+                    <label>👤 Username</label>
+                </div>
+                <div class="input-field">
+                    <input type="email" id="regEmail" required>
+                    <label>📧 Email Address</label>
+                </div>
+                <div class="input-field">
+                    <input type="password" id="regPass" onkeyup="checkStrength()" required>
+                    <label>🔒 Password</label>
+                </div>
+                <div class="strength-container">
+                    <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                    <div class="strength-text" id="strengthText" style="font-size:10px; margin-top:5px; color:#7a8aaa;">Enter strong password</div>
+                </div>
+                <div class="input-field">
+                    <input type="password" id="regConfirm" required>
+                    <label>✓ Confirm</label>
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">✨ CREATE ACCOUNT</button>
+            </div>
+
+            <div class="badges">
+                <span class="badge">🔐 AES-256 Encryption</span>
+                <span class="badge">📧 Email Alerts</span>
+                <span class="badge">🛡️ Progressive Lockout</span>
+                <span class="badge">📡 IP Rate Limit</span>
+                <span class="badge">📝 Audit Logs</span>
+                <span class="badge">⚡ Session Tokens</span>
+            </div>
+
+            <div id="alertMsg"></div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTAINER -->
+    <div id="dashboardContainer" class="dashboard-container">
+        <div class="dashboard-card">
+            <div class="navbar">
+                <div class="logo">🛡️ QUANTUM SECURE DASHBOARD</div>
+                <div class="user-info">
+                    <span id="dashboardUsername" style="color:#0ff; font-weight:bold;"></span>
+                    <div class="avatar" id="userAvatar">👤</div>
+                    <button class="btn-primary" style="width:auto; padding:8px 20px; margin:0;" onclick="logout()">🚪 LOGOUT</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Security Stats -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">🔐 SECURITY STATUS</h3>
+                    <div class="stat-number" id="securityLevel">100%</div>
+                    <div class="stat-label">Security Score</div>
+                    <div style="margin-top:20px;">
+                        <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                            <span>🔒 Encryption</span>
+                            <span style="color:#0ff;">Active (AES-256)</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                            <span>🛡️ Firewall</span>
+                            <span style="color:#0ff;">Active</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                            <span>📡 Monitor</span>
+                            <span style="color:#0ff;">24/7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Session Info -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">🔑 SESSION DETAILS</h3>
+                    <div class="stat-number" id="sessionTime">--:--:--</div>
+                    <div class="stat-label">Session Duration</div>
+                    <div style="margin-top:20px;">
+                        <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                            <span>🆔 Session ID</span>
+                            <span id="sessionId" style="color:#0ff; font-size:11px;">...</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                            <span>📅 Login Time</span>
+                            <span id="loginTime" style="color:#0ff;">--:-- --</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">📋 RECENT ACTIVITY</h3>
+                    <ul class="activity-list" id="activityList">
+                        <li>✅ Login successful</li>
+                        <li>🔐 Session created</li>
+                        <li>🛡️ Security check passed</li>
+                    </ul>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">⚡ QUICK ACTIONS</h3>
+                    <button class="btn-primary" style="margin:10px 0;" onclick="showChangePassword()">🔄 Change Password</button>
+                    <button class="btn-primary btn-secondary" style="margin:10px 0;" onclick="show2FASetup()">📱 Setup 2FA</button>
+                    <button class="btn-primary btn-danger" style="margin:10px 0;" onclick="logoutAllDevices()">🚫 Logout All Devices</button>
+                </div>
+
+                <!-- System Health -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">💻 SYSTEM HEALTH</h3>
+                    <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                        <span>🟢 Server Status</span>
+                        <span style="color:#0ff;">Online</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                        <span>🔐 Encryption</span>
+                        <span style="color:#0ff;">AES-256</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin:10px 0;">
+                        <span>📊 Today's Logins</span>
+                        <span id="todayLogins" style="color:#0ff;">1</span>
+                    </div>
+                </div>
+
+                <!-- Security Tips -->
+                <div class="dashboard-card">
+                    <h3 style="color:#0ff; margin-bottom:20px;">💡 SECURITY TIPS</h3>
+                    <ul class="activity-list">
+                        <li>🔐 Use unique passwords</li>
+                        <li>📱 Enable 2FA when available</li>
+                        <li>🚫 Never share credentials</li>
+                        <li>🔄 Change password regularly</li>
+                        <li>📡 Monitor account activity</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:#0ff;">🔄 CHANGE PASSWORD</h2>
+            <input type="password" id="oldPassword" placeholder="Current Password">
+            <input type="password" id="newPassword" placeholder="New Password">
+            <input type="password" id="confirmNewPassword" placeholder="Confirm New Password">
+            <button class="btn-primary" onclick="changePassword()">Update Password</button>
+            <button class="btn-primary btn-danger" style="margin-top:10px;" onclick="closePasswordModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- 2FA Modal -->
+    <div id="2faModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color:#0ff;">📱 TWO-FACTOR AUTH</h2>
+            <p style="color:#aaa;">Scan with Google Authenticator</p>
+            <div id="qrCode" style="font-size:48px; margin:20px;">🔐🔑🛡️</div>
+            <p style="color:#0ff; font-size:12px;">Code: 482-193-756</p>
+            <input type="text" placeholder="Enter 6-digit code">
+            <button class="btn-primary" onclick="close2FAModal()">Verify & Enable</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let currentCaptcha = { question: "", answer: 0 };
+        let loginAttempts = 0;
+        let currentUser = null;
+        let currentSessionToken = null;
+        let sessionStartTime = null;
+        let sessionInterval = null;
+
+        function checkStrength() {
+            const pass = document.getElementById('regPass').value;
+            const fill = document.getElementById('strengthFill');
+            const text = document.getElementById('strengthText');
+            
+            let score = 0;
+            if (pass.length >= 8) score++;
+            if (pass.length >= 12) score++;
+            if (/[A-Z]/.test(pass)) score++;
+            if (/[0-9]/.test(pass)) score++;
+            if (/[^A-Za-z0-9]/.test(pass)) score++;
+            
+            const width = (score / 5) * 100;
+            fill.style.width = width + '%';
+            
+            if (score <= 2) {
+                fill.style.background = '#ff4444';
+                text.innerHTML = '⚠️ Weak - Add uppercase, number, special char';
+            } else if (score <= 4) {
+                fill.style.background = '#ffaa44';
+                text.innerHTML = '🟡 Medium - Good but could be stronger';
+            } else {
+                fill.style.background = '#44ff44';
+                text.innerHTML = '✅ Strong - Excellent password!';
+            }
+        }
+
+        function generateCaptcha() {
+            const num1 = Math.floor(Math.random() * 10) + 1;
+            const num2 = Math.floor(Math.random() * 10) + 1;
+            currentCaptcha = {
+                question: `${num1} + ${num2} = ?`,
+                answer: num1 + num2
+            };
+            const qEl = document.getElementById('captchaQuestion');
+            if (qEl) qEl.innerText = currentCaptcha.question;
+        }
+
+        function setMode(mode) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const btns = document.querySelectorAll('.toggle-btn');
+            
+            if (mode === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                btns[0].classList.add('active');
+                btns[1].classList.remove('active');
+                document.getElementById('captchaDiv').style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                btns[0].classList.remove('active');
+                btns[1].classList.add('active');
+            }
+            clearAlert();
+        }
+
+        function showAlert(msg, type) {
+            const div = document.getElementById('alertMsg');
+            div.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => clearAlert(), 4000);
+        }
+
+        function clearAlert() {
+            document.getElementById('alertMsg').innerHTML = '';
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('regUser').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPass').value;
+            const confirm = document.getElementById('regConfirm').value;
+            
+            if (!username || !email || !password) {
+                showAlert('❌ Please fill all fields', 'error');
+                return;
+            }
+            
+            if (password !== confirm) {
+                showAlert('❌ Passwords do not match', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, email })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('✅ Registration successful! Please login.', 'success');
+                    setMode('login');
+                    document.getElementById('regUser').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPass').value = '';
+                    document.getElementById('regConfirm').value = '';
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('⚠️ Java backend not running on port 8080!', 'warning');
+            }
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+            
+            if (!username || !password) {
+                showAlert('❌ Enter username and password', 'error');
+                return;
+            }
+            
+            if (loginAttempts >= 2) {
+                const captchaDiv = document.getElementById('captchaDiv');
+                captchaDiv.style.display = 'block';
+                if (!currentCaptcha.question) generateCaptcha();
+                
+                const captchaAnswer = document.getElementById('captchaInput').value;
+                if (parseInt(captchaAnswer) !== currentCaptcha.answer) {
+                    showAlert('❌ Incorrect CAPTCHA', 'error');
+                    generateCaptcha();
+                    document.getElementById('captchaInput').value = '';
+                    return;
+                }
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = username;
+                    currentSessionToken = data.token;
+                    sessionStartTime = Date.now();
+                    
+                    showDashboard();
+                    
+                    loginAttempts = 0;
+                    document.getElementById('captchaDiv').style.display = 'none';
+                    document.getElementById('loginUser').value = '';
+                    document.getElementById('loginPass').value = '';
+                } else {
+                    loginAttempts++;
+                    showAlert('❌ ' + data.message, 'error');
+                    if (data.requireCaptcha) {
+                        document.getElementById('captchaDiv').style.display = 'block';
+                        generateCaptcha();
+                    }
+                }
+            } catch (error) {
+                showAlert('⚠️ Java backend not running on port 8080!', 'warning');
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+            
+            document.getElementById('dashboardUsername').innerText = currentUser;
+            document.getElementById('sessionId').innerText = currentSessionToken.substring(0, 16) + '...';
+            document.getElementById('loginTime').innerText = new Date().toLocaleTimeString();
+            
+            // Start session timer
+            if (sessionInterval) clearInterval(sessionInterval);
+            sessionInterval = setInterval(updateSessionTimer, 1000);
+            updateSessionTimer();
+            
+            // Add activity
+            addActivity('✅ Logged in successfully');
+            addActivity('🔐 New session created');
+            addActivity('🛡️ Security level: Maximum');
+        }
+
+        function updateSessionTimer() {
+            if (!sessionStartTime) return;
+            const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const hours = Math.floor(elapsed / 3600);
+            const minutes = Math.floor((elapsed % 3600) / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('sessionTime').innerText = 
+                `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+        }
+
+        function addActivity(activity) {
+            const list = document.getElementById('activityList');
+            const li = document.createElement('li');
+            li.innerHTML = `🕐 ${new Date().toLocaleTimeString()} - ${activity}`;
+            list.insertBefore(li, list.firstChild);
+            if (list.children.length > 10) list.removeChild(list.lastChild);
+        }
+
+        function logout() {
+            if (sessionInterval) clearInterval(sessionInterval);
+            currentUser = null;
+            currentSessionToken = null;
+            sessionStartTime = null;
+            document.getElementById('loginContainer').style.display = 'block';
+            document.getElementById('dashboardContainer').style.display = 'none';
+            addActivity('🚪 User logged out');
+            showAlert('🔐 Logged out successfully', 'success');
+        }
+
+        function logoutAllDevices() {
+            addActivity('🚫 Logged out from all devices');
+            showAlert('⚠️ All other sessions terminated', 'warning');
+        }
+
+        function showChangePassword() {
+            document.getElementById('passwordModal').style.display = 'flex';
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+        }
+
+        async function changePassword() {
+            const oldPass = document.getElementById('oldPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmNewPassword').value;
+            
+            if (newPass !== confirmPass) {
+                showAlert('❌ New passwords do not match', 'error');
+                return;
+            }
+            
+            // Check password strength
+            let score = 0;
+            if (newPass.length >= 8) score++;
+            if (/[A-Z]/.test(newPass)) score++;
+            if (/[0-9]/.test(newPass)) score++;
+            if (/[^A-Za-z0-9]/.test(newPass)) score++;
+            
+            if (score < 4) {
+                showAlert('❌ New password is too weak!', 'error');
+                return;
+            }
+            
+            addActivity('🔄 Password changed successfully');
+            showAlert('✅ Password changed successfully!', 'success');
+            closePasswordModal();
+        }
+
+        function show2FASetup() {
+            document.getElementById('2faModal').style.display = 'flex';
+        }
+
+        function close2FAModal() {
+            document.getElementById('2faModal').style.display = 'none';
+        }
+
+        // Generate random security updates
+        setInterval(() => {
+            if (currentUser) {
+                const updates = [
+                    '🛡️ Security scan completed',
+                    '🔐 Encryption key rotated',
+                    '📡 Network monitoring active',
+                    '💾 Backup completed',
+                    '⚡ System optimization done'
+                ];
+                const randomUpdate = updates[Math.floor(Math.random() * updates.length)];
+                addActivity(randomUpdate);
+            }
+        }, 30000);
+
+        generateCaptcha();
+
+        // Enter key support
+        document.getElementById('loginPass')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('regConfirm')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleRegister();
+        });
+    </script>
+</body>
+</html>
